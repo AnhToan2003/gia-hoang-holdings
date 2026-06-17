@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  password      String
+  role          Role           @default(USER)
+  isDeleted     Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  constructions Construction[]
+  lands         Land[]
+  services      Service[]
+}
+
+model Land {
+  id            String        @id @default(cuid())
+  title         String
+  description   String
+  address       String
+  city          String
+  district      String
+  lat           Float
+  lng           Float
+  area          Float
+  monthlyRent   Float
+  currency      String        @default("VND")
+  negotiable    Boolean       @default(false)
+  depositMonths Int?
+  status        LandStatus    @default(AVAILABLE)
+  purpose       LandPurpose[]
+  images        String[]
+  isDeleted     Boolean       @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  ownerId       String?
+  owner         User?         @relation(fields: [ownerId], references: [id])
+}
+
+model Service {
+  id           String          @id @default(cuid())
+  title        String
+  description  String
+  category     ServiceCategory
+  address      String
+  city         String
+  district     String
+  lat          Float
+  lng          Float
+  startingFrom Float
+  currency     String          @default("VND")
+  unit         String          @default("project")
+  status       ServiceStatus   @default(ACTIVE)
+  features     String[]
+  images       String[]
+  isDeleted    Boolean         @default(false)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  providerId   String?
+  provider     User?           @relation(fields: [providerId], references: [id])
+}
+
+model Construction {
+  id             String             @id @default(cuid())
+  title          String
+  description    String
+  type           ConstructionType
+  address        String
+  city           String
+  district       String
+  lat            Float
+  lng            Float
+  area           Float?
+  estimatedCost  Float?
+  currency       String             @default("VND")
+  pricePerSqm    Float?
+  negotiable     Boolean            @default(false)
+  duration       String?
+  status         ConstructionStatus @default(PLANNING)
+  images         String[]
+  isDeleted      Boolean            @default(false)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  projectOwnerId String?
+  projectOwner   User?              @relation(fields: [projectOwnerId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  AGENT
+  USER
+}
+
+enum LandStatus {
+  AVAILABLE
+  LEASED
+  RESERVED
+}
+
+enum LandPurpose {
+  RESTAURANT
+  CAFE
+  SHOP
+  SPORTS
+  OFFICE
+  OTHER
+}
+
+enum ServiceCategory {
+  CAFE
+  RESTAURANT
+  SHOP
+  SPORTS
+}
+
+enum ServiceStatus {
+  ACTIVE
+  INACTIVE
+  COMING_SOON
+}
+
+enum ConstructionType {
+  NEW_BUILD
+  RENOVATION
+  FIT_OUT
+  INTERIOR
+}
+
+enum ConstructionStatus {
+  PLANNING
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+}

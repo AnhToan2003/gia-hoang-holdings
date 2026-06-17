@@ -1,0 +1,14 @@
+export type { Locale } from "@/src/shared/config/i18n";
+export * from "./domain";
+
+export interface ApiResponse<T> {
+  data: T;
+  error?: string;
+  status: number;
+}
+
+export interface PaginatedResponse<T> extends ApiResponse<T[]> {
+  total: number;
+  page: number;
+  pageSize: number;
+}
